@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.egypt.eternal'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.egypt.eternal"
+        minSdk 23
+        targetSdk 36
+        versionCode 4
+        versionName "1.3"
+    }
+
+    // التوقيع بيقرأ الأسرار من البيئة (GitHub Actions).
+    // لو مش موجودة، البيلد المحلي يستخدم مفتاح debug بدل ما يفشل.
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_PATH") ?: "release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig(System.getenv("KEYSTORE_PASSWORD") ? signingConfigs.release : signingConfigs.debug)
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+}
+
+// التطبيق أوفلاين بالكامل:
+// - www/index.html بيتنسخ لـassets في الـworkflow قبل البيلد.
+// - صور Wikimedia (46 ملف webp) موجودة مباشرة في app/src/main/assets/photos/
+//   والـworkflow بيتأكد إنها 46 قبل البيلد. الصفحة بتقرأها بمسار نسبي photos/x.webp.
