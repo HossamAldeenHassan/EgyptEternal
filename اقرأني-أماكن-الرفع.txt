@@ -1,0 +1,4 @@
+EgyptEternal 1.7 — إصلاح التعليق
+ارفع: index.html + photos/ + icons/ + manifest.json + sw.js إلى جذر المستودع (الويب).
+نفس index.html إلى www/index.html، ونفس photos/ إلى app/src/main/assets/photos/، وbuild.gradle إلى app/build.gradle.
+مهم: امسح كاش المتصفح مرة أو افتح في نافذة خاصة أول مرة، لأن Service Worker القديم كان مخزن النسخة المعلقة.
