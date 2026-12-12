@@ -10,8 +10,8 @@ android {
         applicationId "com.egypt.eternal"
         minSdk 23
         targetSdk 36
-        versionCode 5
-        versionName "1.4"
+        versionCode 8
+        versionName "1.7"
     }
 
     // التوقيع بيقرأ الأسرار من البيئة (GitHub Actions).
@@ -50,5 +50,5 @@ android {
 
 // التطبيق أوفلاين بالكامل:
 // - www/index.html بيتنسخ لـassets في الـworkflow قبل البيلد.
-// - صور Wikimedia (46 ملف webp) موجودة مباشرة في app/src/main/assets/photos/
-//   والـworkflow بيتأكد إنها 46 قبل البيلد. الصفحة بتقرأها بمسار نسبي photos/x.webp.
+// - صور Wikimedia (87 ملف webp) موجودة مباشرة في app/src/main/assets/photos/
+//   والـworkflow لازم يتأكد إنها 87 قبل البيلد. الصفحة بتقرأها بمسار نسبي photos/x.webp.
