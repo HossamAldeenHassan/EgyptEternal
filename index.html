@@ -150,8 +150,8 @@ body.noscroll,body.world-open{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="splash"><div class="spp"><i></i><i></i><i></i></div><div class="spt">موسوعة مصر الخالدة</div><div class="sps">الإصدار 1.5</div><div class="spb"><b></b></div></div>
-<header><h1>🇪🇬 موسوعة مصر الخالدة</h1><div>اختر عصرًا من الخط الزمني واستمع لموسيقاه</div><div class="pyr"><i></i><i></i><i></i></div></header>
+<div id="splash"><div class="spp"><i></i><i></i><i></i></div><div class="spt">موسوعة مصر الخالدة</div><div class="sps">الإصدار 1.7</div><div class="spb"><b></b></div></div>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},650)}},3500);</script><header><h1>🇪🇬 موسوعة مصر الخالدة</h1><div>اختر عصرًا من الخط الزمني واستمع لموسيقاه</div><div class="pyr"><i></i><i></i><i></i></div></header>
 <div class="bar">
 <button id="pl">🎵 تشغيل الموسيقى</button>
 <button class="o" id="sy">🥁 إيقاع العصر</button>
@@ -506,7 +506,7 @@ $("ke").innerHTML='<option value="-1">كل العصور</option><option value="q
 function kl(){const q=$("ks").value.trim().toLowerCase(),e=$("ke").value;
 $("kg").innerHTML="";K.forEach((k,i)=>{if(q&&!(k[0]+k[1]).toLowerCase().includes(q))return;if(e=="q"?!k[6]:(e!="-1"&&k[3]!=e))return;
 const b=document.createElement("button");const p=(k[7]?PH(k[7]):null)||PH("king2:"+i);
-b.innerHTML=(p?`<img src="${p.file}" alt="" loading="lazy" decoding="async">`:(`<div class="noimg" aria-label="لا صورة">𓂀</div>`:(k[6]?"👸":"👑")))+esc(k[0]);b.onclick=()=>kd(i);$("kg").appendChild(b)});
+b.innerHTML=(p?`<img src="${p.file}" alt="" loading="lazy" decoding="async">`:`<div class="noimg" aria-label="لا صورة">${k[6]?"👸":"👑"}</div>`)+esc(k[0]);b.onclick=()=>kd(i);$("kg").appendChild(b)});
 if(!$("kg").children.length)$("kg").textContent="لا توجد نتائج"}
 function kd(i){sfx("go");const k=K[i];const all=EN.map((x,ix)=>ix);
 const o=all.filter(x=>x!=k[3]).sort(()=>Math.random()-.5).slice(0,2).concat(k[3]).sort(()=>Math.random()-.5);
@@ -15752,7 +15752,7 @@ try{
 
 /* ---- سبلاش ---- */
 (function(){
-  var sp=$("splash");if(!sp)return;var t0=(window.performance&&performance.now)?performance.now():Date.now(),gone=false;
+  var sp=document.getElementById("splash");if(!sp)return;var t0=(window.performance&&performance.now)?performance.now():Date.now(),gone=false;
   function hide(){if(gone)return;gone=true;var t=(window.performance&&performance.now)?performance.now():Date.now();
     var wait=Math.max(0,700-(t-t0));
     setTimeout(function(){sp.classList.add("hide");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},650)},wait)}
