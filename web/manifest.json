@@ -1,0 +1,32 @@
+{
+  "name": "موسوعة مصر الخالدة",
+  "short_name": "مصر الخالدة",
+  "description": "موسوعة تعليمية تفاعلية بالعربية عن تاريخ مصر: 14 عصرًا، 57 ملكًا، 87 صورة أثرية حقيقية، خريطة تفاعلية وعوالم ثلاثية الأبعاد واختبارات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d1608",
+  "theme_color": "#b8860b",
+  "categories": [
+    "education",
+    "books",
+    "history"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

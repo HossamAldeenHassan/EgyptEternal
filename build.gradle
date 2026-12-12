@@ -1,0 +1,4 @@
+// مشروع «موسوعة مصر الخالدة» — ملف الـplugins الرئيسي
+plugins {
+    id 'com.android.application' version '8.9.3' apply false
+}
