@@ -33,6 +33,9 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.setBackgroundColor(Color.parseColor("#1d1608"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // WebGL needs a hardware layer; without it some devices fall back to
+        // software rendering and Three.js fails to create a context.
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -45,6 +48,13 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        // The 3D world loads via iframe srcdoc from file://; allow file-origin
+        // access so its scripts/canvas run (app is offline, no INTERNET perm).
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());

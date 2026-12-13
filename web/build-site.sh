@@ -13,6 +13,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/photos" "$OUT/icons"
 
 cp www/index.html   "$OUT/index.html"
+cp privacy.html     "$OUT/privacy.html"
 cp web/manifest.json "$OUT/manifest.json"
 cp web/sw.js         "$OUT/sw.js"
 cp web/icons/icon-192.png web/icons/icon-512.png "$OUT/icons/"
