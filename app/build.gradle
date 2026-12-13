@@ -10,8 +10,8 @@ android {
         applicationId "com.egypt.eternal"
         minSdk 23
         targetSdk 36
-        versionCode 13
-        versionName "3.0"
+        versionCode 15
+        versionName "3.0.2"
     }
 
     // التوقيع بيقرأ الأسرار من البيئة (GitHub Actions).

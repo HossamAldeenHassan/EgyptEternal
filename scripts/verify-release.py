@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""فحص إصدار EgyptEternal 3.0 قبل الرفع/النشر.
+"""فحص إصدار EgyptEternal 3.0.2 قبل الرفع/النشر.
 
 يتحقق من: اتساق الإصدار، الصور 87+87، تطابق index.html مع www/index.html،
 غياب المسارات المطلقة والنصوص المؤقتة في مستندات الإصدار، واكتمال LICENSES.
@@ -16,8 +16,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXPECTED_VERSION = "3.0"
-EXPECTED_SW = "v30"
+EXPECTED_VERSION = "3.0.2"
+EXPECTED_SW = "v302"
 EXPECTED_PHOTOS = 87
 
 failures = []
