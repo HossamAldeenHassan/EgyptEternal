@@ -1,4 +1,4 @@
-const C='egypt-eternal-v302',PC='egypt-eternal-photos-v302';
+const C='egypt-eternal-v340',PC='egypt-eternal-photos-v340';
 const SHELL=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==PC).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
