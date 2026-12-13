@@ -2,7 +2,7 @@ name: بناء APK — موسوعة مصر الخالدة
 
 # بيشتغل في حالتين:
 #  1) تشغيل يدوي من تبويب Actions (بيطلع APK في Artifacts)
-#  2) عمل tag زي v1.1.0 (بيطلع APK + Release فيه الملف)
+#  2) عمل tag زي v3.0 (بيطلع APK + Release فيه الملف)
 on:
   push:
     tags:
@@ -45,17 +45,42 @@ jobs:
           mkdir -p app/src/main/assets
           cp www/index.html app/src/main/assets/index.html
           grep -q 'id="splash"' app/src/main/assets/index.html || {
-            echo "::error title=الملف غلط::www/index.html مفيهوش شاشة السبلاش — ارفع نسخة 1.2 الصح."; exit 1; }
+            echo "::error title=الملف غلط::www/index.html مفيهوش شاشة السبلاش — ارفع نسخة 3.0 الصح."; exit 1; }
           grep -q 'id="photoData"' app/src/main/assets/index.html || {
-            echo "::error title=الملف غلط::www/index.html مش نسخة 1.2 (مفيش بيانات الصور)."; exit 1; }
+            echo "::error title=الملف غلط::www/index.html مش النسخة الصح (مفيش بيانات الصور photoData)."; exit 1; }
           grep -q 'id="mapBox"' app/src/main/assets/index.html || {
-            echo "::error title=الملف غلط::www/index.html مش نسخة 1.3 (مفيش خريطة المواقع)."; exit 1; }
+            echo "::error title=الملف غلط::www/index.html مش النسخة الصح (مفيش خريطة المواقع mapBox)."; exit 1; }
           grep -q 'id="mapCard"' app/src/main/assets/index.html || {
-            echo "::error title=الملف غلط::www/index.html مش نسخة 1.3 (مفيش قسم خريطة المواقع)."; exit 1; }
+            echo "::error title=الملف غلط::www/index.html مش النسخة الصح (مفيش قسم خريطة المواقع mapCard)."; exit 1; }
           n=$(ls app/src/main/assets/photos/*.webp 2>/dev/null | wc -l)
           if [ "$n" -ne 87 ]; then
-            echo "::error title=الصور ناقصة::لازم 46 صورة webp في app/src/main/assets/photos — الموجود $n."
+            echo "::error title=الصور ناقصة::لازم 87 صورة webp في app/src/main/assets/photos — الموجود $n."
             exit 1
+          fi
+          r=$(ls photos/*.webp 2>/dev/null | wc -l)
+          if [ "$r" -ne 87 ]; then
+            echo "::error title=الصور ناقصة::لازم 87 صورة webp في photos/ في الجذر — الموجود $r."
+            exit 1
+          fi
+          if ! cmp -s index.html www/index.html; then
+            echo "::error title=نسختا التطبيق مختلفتان::index.html في الجذر مش مطابق لـwww/index.html — وحّدهما قبل الإصدار."
+            exit 1
+          fi
+          VERSION=$(grep -o 'versionName "[^"]*"' app/build.gradle | head -1 | cut -d'"' -f2)
+          echo "رقم الإصدار في app/build.gradle: $VERSION"
+          if [ "$VERSION" != "3.0" ]; then
+            echo "::warning title=رقم إصدار غير متوقع::المتوقع 3.0 والموجود $VERSION — البناء هيكمل للتجربة، لكن متعملش Release رسمي قبل تصحيح الرقم."
+          fi
+          case "$GITHUB_REF" in
+            refs/tags/v*)
+              if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+                echo "::error title=الـtag مش مطابق للإصدار::الـtag هو $GITHUB_REF_NAME لكن versionName هو $VERSION — اعمل tag بصيغة v$VERSION."
+                exit 1
+              fi
+              ;;
+          esac
+          if ! grep -q 'egypt-eternal-v30' sw.js || ! grep -q 'egypt-eternal-v30' web/sw.js; then
+            echo "::warning title=نسخة كاش الويب::sw.js أو web/sw.js مش على egypt-eternal-v30 — حدّثهما قبل نشر الويب حتى لا يرى المستخدمون نسخة قديمة."
           fi
           du -sh app/src/main/assets/photos
           ls -lh app/src/main/assets/index.html
@@ -73,9 +98,13 @@ jobs:
             if [ -z "${!v}" ]; then missing="$missing $v"; fi
           done
           if [ -n "$missing" ]; then
-            echo "::error title=أسرار التوقيع ناقصة::ناقص:$missing — ضيف الأربعة في Settings > Secrets and variables > Actions بنفس الأسماء."
-            exit 1
+            echo "::warning title=أسرار التوقيع ناقصة::ناقص:$missing — هيتبني APK بمفتاح debug للتجربة فقط بدل ما يقف البناء. دي مش نسخة رسمية ولا تصلح للنشر في متجر. للإصدار الرسمي ضيف الأربعة في Settings > Secrets and variables > Actions (انظر SIGNING.md)."
+            echo "SIGNING_MODE=debug" >> "$GITHUB_ENV"
+            echo "### ⚠️ بناء debug للتجربة" >> "$GITHUB_STEP_SUMMARY"
+            echo "أسرار التوقيع ناقصة ($missing)، فالـAPK موقّع بمفتاح debug وليس إصدارًا رسميًا." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          echo "SIGNING_MODE=release" >> "$GITHUB_ENV"
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app/release.keystore
           if [ ! -s app/release.keystore ]; then
             echo "::error title=keystore غلط::KEYSTORE_BASE64 مش بيتفك لملف keystore صالح."
@@ -124,35 +153,37 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           ASSET=$(ls dist/EgyptEternal-*.apk | head -1)
           cat > release-notes.md <<'NOTES'
-          ## موسوعة مصر الخالدة 1.3
+          ## موسوعة مصر الخالدة 3.0
 
-          ### خريطة المواقع الأثرية (الجديد)
-          - خريطة مصر تفاعلية SVG جوه التطبيق: حدود مصر الحقيقية من Natural Earth 1:50m محوّلة لمسار SVG بإسقاط equirectangular، مفيش أي مكتبة خارجية ومفيش أي صورة نقطية للخريطة.
-          - 40 موقعًا أثريًا بإحداثيات lat/lon حقيقية من الجيزة لأبو سمبل، والدبابيس محسوبة بنفس إسقاط الحدود بالظبط.
-          - زووم بإصبعين أو دبل تاتش أو أزرار، وتحريك بالسحب، وزر ملء الشاشة، ومفتاح ألوان حسب نوع الموقع.
-          - دوس على أي دبوس يفتح كارت فيه الاسم والعصر ووصف 150–250 كلمة وصورة من صور التطبيق، ومعاه زرار «روح للعصر ده».
-          - زر الرجوع يقفل الكارت الأول، وبعده الخريطة، وبعده يطلع من التطبيق.
-          - البحث بقى يشمل المواقع الجديدة، وكل عصر بقى فيه لينك لمواقعه على الخريطة.
+          موسوعة عربية تفاعلية عن تاريخ مصر وحضارتها، تعمل بالكامل دون إنترنت بعد التثبيت.
 
           ### المحتوى
-          - 14 عصرًا بدل 11: اتضافت عصور الاضمحلال الأول والتاني والتالت في الخط الزمني وآلة الزمن.
-          - كل عصر فيه 5 أقسام (نظرة عامة، الحكم والسياسة، الحياة اليومية، أهم الأحداث، آثار وشواهد) + شخصيات + نقاط مذاكرة + مصادر.
-          - 57 ملكًا بدل 43: 14 ملك جديد (خع سخم وي، بيبي الثاني، إنتف الثاني، سوبك نفرو، سقنن رع، كامس، شيشنق الأول، بيعنخي، عمرو بن العاص، ابن طولون، صلاح الدين، بيبرس، الغوري، محمد علي) ونبذة أطول لكل ملك.
-          - 80 كارت «حقيقة أم أسطورة» بكارت يومي وعدّاد صح/غلط محفوظ.
+          - 14 عصرًا تاريخيًا، لكل عصر شرح مبسط (نظرة عامة، الحكم والسياسة، الحياة اليومية، أهم الأحداث، آثار وشواهد) + شخصيات + نقاط مذاكرة + مصادر.
+          - 57 بطاقة ملك وشخصية تاريخية قابلة للبحث.
+          - خريطة تفاعلية للمواقع الأثرية، وآلة زمن، وهيروغليفية تفاعلية، وبطاقات «حقيقة أم أسطورة» واختبارات قصيرة.
+          - استكشاف تفاعلي للعوالم التاريخية مع جمع القطع وفتح المراحل تدريجيًا، ودليل محلي يعمل دون إنترنت، وتشخيص لرسوم الجهاز مع وضع عرض بديل عند الحاجة.
 
-          ### الصور
-          - 46 صورة أثرية حقيقية من Wikimedia Commons (webp، 5.5 ميجا) بدل الرسوم المولّدة في كارت الملك.
-          - شاشة «المصادر والتراخيص» فيها كل صورة بمؤلفها وترخيصها ولينكها.
-          - تحميل متأخر للصور (lazy loading).
+          ### الصور والمصادر
+          - 87 صورة أثرية وتاريخية حقيقية من Wikimedia Commons.
+          - كل صورة موثقة بالمؤلف والترخيص ورابط المصدر داخل التطبيق وفي ملف LICENSES.md.
+
+          ### الخصوصية
+          - لا حسابات ولا تسجيل دخول، لا إعلانات ولا تتبّع ولا جمع بيانات.
+          - تقدمك يُحفظ على جهازك فقط، والتطبيق لا يطلب صلاحية الإنترنت.
+          - سياسة الخصوصية الكاملة في PRIVACY.md وصفحة privacy.html مع نسخة الويب.
 
           ### ملاحظات
-          - التقدم المحفوظ من 1.1 هيبدأ من الأول، لأن ترتيب العصور اتغير.
-          - التطبيق لسه أوفلاين بالكامل ومش بيطلب صلاحية إنترنت.
+          - الأداء والرسوم في الاستكشاف يختلفان حسب قدرات الجهاز؛ يوجد وضع عرض بديل وتشخيص مدمج.
+          - التقدم المحلي لا يُزامَن بين الأجهزة، وحذف التطبيق يحذف التقدم المحفوظ على الجهاز.
 
           ### التثبيت
           1. نزّل ملف الـAPK من تحت.
           2. افتحه واسمح بالتثبيت من المتصفح/مدير الملفات أول مرة.
           NOTES
+          if [ "${SIGNING_MODE:-}" = "debug" ]; then
+            echo "::warning title=Release بمفتاح debug::الأسرار ناقصة، فالـAPK المرفوع موقّع بمفتاح debug للتجربة فقط وليس إصدارًا رسميًا."
+            printf '\n> ⚠️ تنبيه: هذه النسخة موقعة بمفتاح debug للتجربة فقط، وليست إصدارًا رسميًا.\n' >> release-notes.md
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber
             gh release edit "$TAG" --title "موسوعة مصر الخالدة $TAG" --notes-file release-notes.md
