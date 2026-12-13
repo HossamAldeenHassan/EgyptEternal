@@ -1,0 +1,71 @@
+name: نشر نسخة الويب — موسوعة مصر الخالدة
+
+# بينشر نسخة الويب على GitHub Pages مع كل push على main (أو يدويًا من تبويب Actions).
+# الصور بتتنسخ من app/src/main/assets/photos/ وقت البناء، فمفيش نسخة مكررة في الريبو.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read   # عشان deploy-pages يقرا الـartifact اللي اترفع
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب ملفات الريبو
+        uses: actions/checkout@v7
+
+      - name: تجهيز مجلد الموقع (_site)
+        run: bash web/build-site.sh _site
+
+      - name: فحص الموقع قبل النشر
+        run: |
+          set -e
+          test -f _site/index.html
+          test -f _site/privacy.html
+          test -f _site/manifest.json
+          test -f _site/sw.js
+          test -f _site/icons/icon-192.png
+          test -f _site/icons/icon-512.png
+          grep -q 'id="photoData"' _site/index.html
+          grep -q 'id="shr"' _site/index.html
+          if grep -Eq '(src|href)="/' _site/index.html _site/privacy.html; then
+            echo "::error title=مسار مطلق::index.html فيه مسار يبدأ بـ/ ومش هيشتغل تحت مجلد الريبو."
+            exit 1
+          fi
+          n=$(ls _site/photos/*.webp | wc -l)
+          if [ "$n" -ne 87 ]; then
+            echo "::error title=الصور ناقصة::لازم 87 صورة في _site/photos — الموجود $n."
+            exit 1
+          fi
+          python3 -c "import json;json.load(open('_site/manifest.json',encoding='utf-8'))"
+          du -sh _site
+
+      - name: تجهيز GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: رفع مجلد الموقع كـartifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: النشر على GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
