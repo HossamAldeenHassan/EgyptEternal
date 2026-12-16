@@ -95,7 +95,7 @@ details{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:6px
 .ltab{font-size:.78em}
 .ltab td,.ltab th{padding:4px 6px;vertical-align:top}
 .noimg{display:flex;align-items:center;justify-content:center;min-height:120px;font-size:44px;background:#2a2118;color:#d4af37;border-radius:12px}
-#eeTabs{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:8px;background:rgba(20,16,10,.92);backdrop-filter:blur(6px)}
+#eeTabs{position:static;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:8px;background:rgba(20,16,10,.92)}
 #eeTabs a{color:#f5e6c4;text-decoration:none;padding:8px 14px;border:1px solid #d4af3755;border-radius:999px;white-space:nowrap;font-weight:700}
 img{max-width:100%}
 /* ===== v1.9: واجهة كروت واضحة وتنقل سفلي ===== */
@@ -126,7 +126,13 @@ main{max-width:980px;padding:14px 12px 28px}
 .ee-body{padding-top:12px}.card.ee-closed .ee-body{display:none}
 .card.ee-closed{padding-top:16px;padding-bottom:16px}
 details{border-radius:14px;margin:10px 0;padding:12px 14px}
-summary{min-height:32px;line-height:1.7}
+summary{min-height:44px;display:flex;align-items:center;line-height:1.7}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+button:active,.slink:active{transform:scale(.98)}
+#ee347Prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:95;background:transparent;pointer-events:none}
+#ee347Prog i{display:block;height:100%;width:0%;background:var(--gold);transition:width .12s linear}
+#ee347Toast{position:fixed;inset-inline:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:95;max-width:460px;margin:auto;padding:10px 16px;border-radius:14px;background:rgba(29,22,8,.94);color:#ffd86b;border:1px solid rgba(212,175,55,.45);font-weight:800;text-align:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:.22s}
+#ee347Toast.show{opacity:1;transform:none}
 .box{border-radius:14px;padding:14px 16px;margin:14px 0}
 .kc{gap:10px}.kc input,.kc select{min-height:48px;border-radius:14px;padding:10px 12px}
 .kg{gap:10px}.kg button{border-radius:16px;padding:8px;box-shadow:0 4px 14px #0001}
@@ -21583,18 +21589,23 @@ function mountControls(){
  }
 
  $("ee346TourBtn").onclick=function(){
-  localStorage.setItem("ee_tour_mode",getMode()==="guided"?"free":"guided");
+  var next=getMode()==="guided"?"free":"guided";
+  localStorage.setItem("ee_tour_mode",next);
   renderBar();
+  eeToast(next==="guided"?"تم تفعيل وضع الجولة المُرشَدة":"تم تفعيل وضع الاستكشاف الحر");
  };
  $("ee346PerfSel").onchange=function(){
   localStorage.setItem("ee_perf_mode",this.value);
   applyPerfPreference();
   syncFpsOverlay();
+  eeToast("تم ضبط وضع الأداء");
  };
  $("ee346FpsBtn").onclick=function(){
-  localStorage.setItem("ee_show_fps",getFpsOn()?"0":"1");
+  var on=!getFpsOn();
+  localStorage.setItem("ee_show_fps",on?"1":"0");
   renderBar();
   syncFpsOverlay();
+  eeToast(on?"تم إظهار مؤشر FPS":"تم إخفاء مؤشر FPS");
  };
  $("ee346ClearBtn").onclick=function(){
   if(!window.confirm("هل تريد حذف بيانات تقدم الاستكشاف وإعادة العوالم من البداية؟"))return;
@@ -21604,6 +21615,7 @@ function mountControls(){
   applyPerfPreference();
   renderBar();
   refreshStageCards();
+  eeToast("تم مسح بيانات الاستكشاف");
  };
 
  renderBar();
@@ -21613,7 +21625,71 @@ function mountControls(){
   new MutationObserver(function(){syncFpsOverlay()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
  }
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountControls);else mountControls();
+function eeToast(msg){
+ var t=$("ee347Toast");
+ if(!t){
+  t=document.createElement("div");t.id="ee347Toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");
+  document.body.appendChild(t);
+ }
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(eeToast._t);
+ eeToast._t=setTimeout(function(){t.classList.remove("show")},2600);
+}
+function mountUxChrome(){
+ if(!$("ee347Prog")){
+  var p=document.createElement("div");p.id="ee347Prog";p.setAttribute("aria-hidden","true");p.innerHTML="<i></i>";
+  document.body.appendChild(p);
+  var barFill=p.querySelector("i");
+  var navIds=["homeCards","tl","kings","mapCard","worldCard"];
+  var updateScroll=function(){
+   var docH=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+   var pct=Math.min(100,Math.max(0,Math.round((window.pageYOffset/docH)*100)));
+   if(barFill)barFill.style.width=pct+"%";
+   var activeId=navIds[0],mid=window.innerHeight*0.35;
+   for(var i=0;i<navIds.length;i++){
+    var el=$(navIds[i]);
+    if(el&&el.getBoundingClientRect().top<=mid)activeId=navIds[i];
+   }
+   document.querySelectorAll("#bottomNav button[data-go]").forEach(function(b){
+    var on=b.dataset.go===activeId;
+    b.classList.toggle("on",on);
+    if(on)b.setAttribute("aria-current","location");else b.removeAttribute("aria-current");
+   });
+  };
+  window.addEventListener("scroll",updateScroll,{passive:true});
+  updateScroll();
+ }
+ var topBar=document.querySelector(".bar");
+ if(topBar&&!$("ee347FontMinus")){
+  var scales=[0.9,1,1.15,1.3];
+  var applyScale=function(s){
+   document.documentElement.style.fontSize=Math.round(16*s)+"px";
+   try{localStorage.setItem("ee_font_scale",String(s))}catch(e){}
+  };
+  var saved=parseFloat(localStorage.getItem("ee_font_scale")||"1");
+  if(scales.indexOf(saved)<0)saved=1;
+  applyScale(saved);
+  var bMinus=document.createElement("button");bMinus.type="button";bMinus.className="o";bMinus.id="ee347FontMinus";
+  bMinus.textContent="أ−";bMinus.setAttribute("aria-label","تصغير خط القراءة");bMinus.style.minWidth="44px";
+  var bPlus=document.createElement("button");bPlus.type="button";bPlus.className="o";bPlus.id="ee347FontPlus";
+  bPlus.textContent="أ+";bPlus.setAttribute("aria-label","تكبير خط القراءة");bPlus.style.minWidth="44px";
+  bMinus.onclick=function(){var i=Math.max(0,scales.indexOf(saved)-1);saved=scales[i];applyScale(saved);eeToast("حجم الخط "+Math.round(saved*100)+"%")};
+  bPlus.onclick=function(){var i=Math.min(scales.length-1,scales.indexOf(saved)+1);saved=scales[i];applyScale(saved);eeToast("حجم الخط "+Math.round(saved*100)+"%")};
+  topBar.appendChild(bMinus);topBar.appendChild(bPlus);
+ }
+ var qEl=$("q");
+ if(qEl&&!$("ee347ClearQ")){
+  var cq=document.createElement("button");cq.type="button";cq.id="ee347ClearQ";cq.className="o";
+  cq.textContent="✕";cq.setAttribute("aria-label","مسح البحث");cq.style.cssText="order:21;min-width:44px;display:none";
+  qEl.parentNode.insertBefore(cq,qEl.nextSibling);
+  var syncClear=function(){var has=!!qEl.value.trim();cq.style.display=has?"inline-flex":"none";qEl.style.flex=has?"1 1 calc(100% - 58px)":""};
+  qEl.addEventListener("input",syncClear);
+  cq.onclick=function(){qEl.value="";syncClear();var sres=$("sres");if(sres)sres.innerHTML="";qEl.dispatchEvent(new Event("input",{bubbles:true}));qEl.focus();eeToast("تم مسح البحث")};
+  syncClear();
+ }
+}
+function bootEnhancements(){mountControls();mountUxChrome()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootEnhancements);else bootEnhancements();
 })();
 </script>
 

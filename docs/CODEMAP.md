@@ -30,3 +30,8 @@
   - Live `requestAnimationFrame` FPS + mode pill inside `#wov` when `ee_show_fps === '1'`.
   - All 6 world cards show real-world coordinates, external `OpenStreetMap` links (`rel="noopener noreferrer"`), and collapsible **مصادر ومراجع العالم** (`LICENSES.md` / UNESCO / Ministry of Tourism & Antiquities).
 - **SW cache**: `egypt-eternal-v344` / `egypt-eternal-photos-v344` (`sw.js` and `web/sw.js` byte-identical; `index.html` and `www/index.html` byte-identical).
+
+## UX Polish Pass (v345)
+- Removed double-sticky collision by setting `#eeTabs` to `position:static`, added global `:focus-visible`, 44px `<summary>` tap targets, and tactile `:active` feedback.
+- Extended `#ee346-enhancements` with `mountUxChrome()`: reading progress bar (`#ee347Prog`), font scale controls (`ee_font_scale`), search clear button (`#ee347ClearQ`), `#bottomNav` scroll-spy, and non-blocking toast (`#ee347Toast`).
+- Bumped SW cache to `egypt-eternal-v345` / `egypt-eternal-photos-v345` (`sw.js` and `web/sw.js` mirrored; `index.html` and `www/index.html` mirrored).
