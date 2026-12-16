@@ -1,0 +1,21 @@
+# نواتج بناء محلية — لا تُرفع إلى الريبو
+_site/
+dist/
+build/
+app/build/
+.gradle/
+local.properties
+
+# مفاتيح توقيع — لا تُرفع أبدًا
+*.keystore
+*.jks
+keystore.properties
+
+# ملفات نظام وأدوات
+.DS_Store
+__pycache__/
+*.pyc
+
+# حزم مبنية (تُنشر من Actions/Release، لا من الريبو)
+*.apk
+*.aab

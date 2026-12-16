@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """فحص إصدار EgyptEternal 3.4.3 قبل الرفع/النشر.
 
-يتحقق من: اتساق الإصدار، الصور 87+87، تطابق index.html مع www/index.html،
+يتحقق من: اتساق الإصدار، الصور 87 في assets (ونسخة الجذر إن وُجدت)،
+وجود www/index.html (وتطابق نسخة الجذر معها إن وُجدت)،
 غياب المسارات المطلقة والنصوص المؤقتة في مستندات الإصدار، واكتمال LICENSES.
 ويطبع تقرير جرد للملفات المكررة دون حذف أو تعديل أي ملف.
 
@@ -48,7 +49,12 @@ version = m.group(1) if m else None
 check(version == EXPECTED_VERSION, "versionName في app/build.gradle",
       f"المتوقع {EXPECTED_VERSION}، الموجود {version!r}")
 
-for rel in ("sw.js", "web/sw.js"):
+# web/sw.js هي النسخة الأساسية (تُنشر عبر pages.yml)؛ sw.js في الجذر
+# لازمة فقط لو Pages مضبوطة على Deploy from branch، فتُفحص إن وُجدت.
+for rel in ("web/sw.js", "sw.js"):
+    if rel == "sw.js" and not (ROOT / rel).is_file():
+        warnings.append("لا توجد sw.js في الجذر (مقبول بعد التحويل إلى Pages عبر Actions)")
+        continue
     sw = read(rel)
     check(f"egypt-eternal-{EXPECTED_SW}" in sw and f"egypt-eternal-photos-{EXPECTED_SW}" in sw,
           f"نسخة الكاش في {rel}", f"المتوقع egypt-eternal-{EXPECTED_SW}")
@@ -57,19 +63,26 @@ for rel in ("README.md", "PRIVACY.md", "privacy.html", "STORE-LISTING.md",
             ".github/workflows/build.yml"):
     check(EXPECTED_VERSION in read(rel), f"ذكر الإصدار {EXPECTED_VERSION} في {rel}")
 
-# --- 2) الصور 87 + 87 وبياناتها --------------------------------------------
+# --- 2) الصور 87 وبياناتها --------------------------------------------------
+# النسخة الأساسية: app/src/main/assets/photos (يقرأها APK، وينسخها
+# web/build-site.sh إلى _site/photos عند نشر Pages عبر Actions).
+# نسخة الجذر photos/ لازمة فقط مع Deploy from branch؛ إن وُجدت يجب أن تطابق.
 root_photos = sorted((ROOT / "photos").glob("*.webp"))
 asset_photos = sorted((ROOT / "app/src/main/assets/photos").glob("*.webp"))
-check(len(root_photos) == EXPECTED_PHOTOS, "صور الجذر photos/",
-      f"{len(root_photos)}/{EXPECTED_PHOTOS}")
 check(len(asset_photos) == EXPECTED_PHOTOS, "صور assets",
       f"{len(asset_photos)}/{EXPECTED_PHOTOS}")
-check([p.name for p in root_photos] == [p.name for p in asset_photos],
-      "أسماء الصور متطابقة بين الجذر وassets")
-check(all(md5(a) == md5(b) for a, b in zip(root_photos, asset_photos)),
-      "محتوى الصور متطابق بين الجذر وassets")
+if root_photos:
+    check(len(root_photos) == EXPECTED_PHOTOS, "صور الجذر photos/",
+          f"{len(root_photos)}/{EXPECTED_PHOTOS}")
+    check([p.name for p in root_photos] == [p.name for p in asset_photos],
+          "أسماء الصور متطابقة بين الجذر وassets")
+    check(all(md5(a) == md5(b) for a, b in zip(root_photos, asset_photos)),
+          "محتوى الصور متطابق بين الجذر وassets")
+else:
+    warnings.append("لا توجد photos/ في الجذر (مقبول بعد التحويل إلى Pages عبر Actions)")
 
-index = read("index.html")
+# www/index.html هي الأساسية (ينسخها build.yml إلى assets وbuild-site.sh إلى _site)
+index = read("www/index.html") or read("index.html")
 pm = re.search(r'id="photoData"[^>]*>(.*?)</script>', index, re.S)
 items = []
 if pm:
@@ -83,9 +96,9 @@ missing = [i.get("file") for i in items
 check(not missing, "اكتمال حقول كل صورة (موضوع/ملف/ترخيص/مؤلف/مصدر)",
       f"ناقص: {missing}" if missing else "")
 absent = [i["file"] for i in items
-          if not (ROOT / i["file"]).is_file()
-          or not (ROOT / "app/src/main/assets" / i["file"]).is_file()]
-check(not absent, "كل ملفات photoData موجودة في النسختين",
+          if not (ROOT / "app/src/main/assets" / i["file"]).is_file()
+          or (root_photos and not (ROOT / i["file"]).is_file())]
+check(not absent, "كل ملفات photoData موجودة في assets (والجذر إن وُجد)",
       f"غائب: {absent}" if absent else "")
 
 licenses = read("LICENSES.md")
@@ -96,12 +109,18 @@ check(not not_in_licenses, "LICENSES.md يوثق كل الصور الـ87 بال
 
 # --- 3) تطابق index ---------------------------------------------------------
 www_index = ROOT / "www/index.html"
-check(www_index.is_file() and md5(ROOT / "index.html") == md5(www_index),
-      "index.html مطابق لـ www/index.html")
+check(www_index.is_file(), "وجود www/index.html (النسخة الأساسية)")
+if (ROOT / "index.html").is_file() and www_index.is_file():
+    check(md5(ROOT / "index.html") == md5(www_index),
+          "index.html في الجذر مطابق لـ www/index.html")
+elif www_index.is_file():
+    warnings.append("لا توجد index.html في الجذر (مقبول بعد التحويل إلى Pages عبر Actions)")
 
 # --- 4) مسارات مطلقة ---------------------------------------------------------
 abs_re = re.compile(r'''(?:src|href)\s*=\s*["']/(?!/)|url\(\s*["']?/(?!/)''')
-for rel in ("index.html", "www/index.html", "privacy.html"):
+for rel in ("www/index.html", "index.html", "privacy.html"):
+    if not (ROOT / rel).is_file():
+        continue
     hits = abs_re.findall(read(rel))
     check(not hits, f"لا مسارات أصول مطلقة في {rel}",
           f"{len(hits)} مسار مطلق" if hits else "")
@@ -136,9 +155,9 @@ for (size, _), paths in sorted(dup_groups.items(), key=lambda kv: -kv[0][0] * (l
 print(f"  المجموع: {len(dup_groups)} مجموعة مكررة، "
       f"{sum(len(v) for v in dup_groups.values())} ملفًا، "
       f"مساحة مكررة {wasted:,} بايت ({wasted / 1048576:.2f} MiB).")
-print("  ملاحظة: التكرار مؤجل عمدًا في 3.0 (انظر README)؛ هذا التقرير للجرد فقط.")
+print("  ملاحظة: خطة إلغاء التكرار في docs/DEDUP-PERF-DESIGN.md؛ هذا التقرير للجرد فقط.")
 if dup_groups:
-    warnings.append(f"{len(dup_groups)} مجموعة ملفات مكررة (مؤجلة عمدًا، بلا حذف)")
+    warnings.append(f"{len(dup_groups)} مجموعة ملفات مكررة (انظر docs/DEDUP-PERF-DESIGN.md)")
 
 # --- الخلاصة -----------------------------------------------------------------
 print()
