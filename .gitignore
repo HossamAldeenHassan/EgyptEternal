@@ -6,10 +6,16 @@ app/build/
 .gradle/
 local.properties
 
-# مفاتيح توقيع — لا تُرفع أبدًا
+# مفاتيح توقيع وأسرار — لا تُرفع أبدًا
 *.keystore
 *.jks
+*.p12
 keystore.properties
+.env
+.env.*
+!.env.example
+graphify-out/
+.desloppify/
 
 # ملفات نظام وأدوات
 .DS_Store
