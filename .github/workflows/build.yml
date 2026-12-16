@@ -2,7 +2,7 @@ name: بناء APK — موسوعة مصر الخالدة
 
 # بيشتغل في حالتين:
 #  1) تشغيل يدوي من تبويب Actions (بيطلع APK في Artifacts)
-#  2) عمل tag زي v3.0 (بيطلع APK + Release فيه الملف)
+#  2) عمل tag زي v3.4.3 (بيطلع APK + Release فيه الملف)
 on:
   push:
     tags:
@@ -45,7 +45,7 @@ jobs:
           mkdir -p app/src/main/assets
           cp www/index.html app/src/main/assets/index.html
           grep -q 'id="splash"' app/src/main/assets/index.html || {
-            echo "::error title=الملف غلط::www/index.html مفيهوش شاشة السبلاش — ارفع نسخة 3.0 الصح."; exit 1; }
+            echo "::error title=الملف غلط::www/index.html مفيهوش شاشة السبلاش — ارفع نسخة 3.4.3 الصح."; exit 1; }
           grep -q 'id="photoData"' app/src/main/assets/index.html || {
             echo "::error title=الملف غلط::www/index.html مش النسخة الصح (مفيش بيانات الصور photoData)."; exit 1; }
           grep -q 'id="mapBox"' app/src/main/assets/index.html || {
@@ -68,8 +68,8 @@ jobs:
           fi
           VERSION=$(grep -o 'versionName "[^"]*"' app/build.gradle | head -1 | cut -d'"' -f2)
           echo "رقم الإصدار في app/build.gradle: $VERSION"
-          if [ "$VERSION" != "3.0" ]; then
-            echo "::warning title=رقم إصدار غير متوقع::المتوقع 3.0 والموجود $VERSION — البناء هيكمل للتجربة، لكن متعملش Release رسمي قبل تصحيح الرقم."
+          if [ "$VERSION" != "3.4.3" ]; then
+            echo "::warning title=رقم إصدار غير متوقع::المتوقع 3.4.3 والموجود $VERSION — البناء هيكمل للتجربة، لكن متعملش Release رسمي قبل تصحيح الرقم."
           fi
           case "$GITHUB_REF" in
             refs/tags/v*)
@@ -153,7 +153,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           ASSET=$(ls dist/EgyptEternal-*.apk | head -1)
           cat > release-notes.md <<'NOTES'
-          ## موسوعة مصر الخالدة 3.0
+          ## موسوعة مصر الخالدة 3.4.3
 
           موسوعة عربية تفاعلية عن تاريخ مصر وحضارتها، تعمل بالكامل دون إنترنت بعد التثبيت.
 
