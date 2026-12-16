@@ -1,12 +1,15 @@
 package com.egypt.eternal;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -56,7 +59,32 @@ public class MainActivity extends Activity {
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleUrl(request != null ? request.getUrl() : null);
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrl(url != null ? Uri.parse(url) : null);
+            }
+
+            private boolean handleUrl(Uri uri) {
+                if (uri == null) return true;
+                String s = uri.toString();
+                if (s.startsWith("file:///android_asset/")) return false;
+                String scheme = uri.getScheme();
+                if ("https".equalsIgnoreCase(scheme) || "geo".equalsIgnoreCase(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception ignored) { }
+                    return true;
+                }
+                return true;
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
 
         setContentView(web);

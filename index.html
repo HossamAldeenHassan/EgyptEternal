@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>موسوعة مصر الخالدة</title>
-<meta name="claude:search" content="موسوعة تعليمية تفاعلية بالعربية عن تاريخ مصر من ما قبل الأسرات حتى العصر الحديث: 14 عصرًا بخمسة أقسام لكل عصر، 57 ملكًا، كروت «حقيقة أم أسطورة» يومية، صور أثرية حقيقية من ويكيميديا كومنز، خط زمني وآلة زمن، اختبارات بنقاط وموسيقى مصرية مولدة داخل المتصفح بمقامات مختلفة لكل عصر، وخريطة تفاعلية أوفلاين بـ40 موقعًا أثريًا بإحداثيات حقيقية.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="description" content="موسوعة تعليمية تفاعلية بالعربية عن تاريخ مصر من ما قبل الأسرات حتى العصر الحديث: 14 عصرًا بخمسة أقسام لكل عصر، 57 ملكًا، كروت «حقيقة أم أسطورة» يومية، صور أثرية حقيقية من ويكيميديا كومنز، خط زمني وآلة زمن، اختبارات بنقاط وموسيقى مصرية مولدة داخل المتصفح بمقامات مختلفة لكل عصر، وخريطة تفاعلية أوفلاين بـ40 موقعًا أثريًا بإحداثيات حقيقية.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#b8860b">
@@ -21368,9 +21369,9 @@ function paths(){
 function family(){
  var panel=$("ee34panel"),idx=0,scores=[0,0],names=["اللاعب الأول","اللاعب الثاني"];
  function render(msg){
-  if(idx>=QS.length){panel.innerHTML="<h3>👨‍👩‍👧 تحدي العائلة</h3><p>"+names[0]+": "+scores[0]+" · "+names[1]+": "+scores[1]+"</p><p>النتيجة على الشاشة فقط ولا تُحفظ الأسماء.</p>";return}
+  if(idx>=QS.length){panel.innerHTML="<h3>👨‍👩‍👧 تحدي العائلة</h3><p>"+esc(names[0])+": "+scores[0]+" · "+esc(names[1])+": "+scores[1]+"</p><p>النتيجة على الشاشة فقط ولا تُحفظ الأسماء.</p>";return}
   var q=QS[idx],turn=idx%2;
-  panel.innerHTML="<h3>👨‍👩‍👧 مرّر الجهاز إلى "+names[turn]+"</h3><p><b>"+esc(q.q)+"</b></p>"+q.opts.map(function(o,i){return '<button data-fam="'+i+'">'+esc(o)+"</button>"}).join(" ")+(msg?"<p>"+msg+"</p>":"");
+  panel.innerHTML="<h3>👨‍👩‍👧 مرّر الجهاز إلى "+esc(names[turn])+"</h3><p><b>"+esc(q.q)+"</b></p>"+q.opts.map(function(o,i){return '<button data-fam="'+i+'">'+esc(o)+"</button>"}).join(" ")+(msg?"<p>"+msg+"</p>":"");
   panel.querySelectorAll("[data-fam]").forEach(function(b){b.onclick=function(){if(+b.dataset.fam===q.ans)scores[turn]++;idx++;render("")}});
  }
  panel.innerHTML='<h3>👨‍👩‍👧 تحدي العائلة</h3><p>اسمان للجلسة فقط، لا يُحفظان.</p><input id="ee34n1" placeholder="اللاعب الأول"> <input id="ee34n2" placeholder="اللاعب الثاني"> <button id="ee34famGo">ابدأ 5 أسئلة بالتناوب</button>';
@@ -21444,6 +21445,175 @@ function enhanceMap(){
  if((window.SITES||[]).length)realCard(0);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+})();
+</script>
+<script id="ee346-enhancements">
+/* ===== EgyptEternal 3.4.6 enhancements: guided/free tour, perf/FPS, real coords, verified sources, data reset ===== */
+(function(){
+"use strict";
+var WORLDS_META=[
+ {place:"الجيزة",lat:29.9792,lon:31.1342,goal:"اجمع القطع الخمس حول الأهرامات وأبو الهول",sources:["اليونسكو: ممفيس ومقبرتها — أهرامات الجيزة حتى دهشور","وزارة السياحة والآثار المصرية — منطقة أهرامات الجيزة","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]},
+ {place:"سقارة",lat:29.8713,lon:31.2164,goal:"رتّب القطع زمنيًا عند الهرم المدرج",sources:["اليونسكو: جبانة ممفيس ومجموعة زوسر الجنائزية بسقارة","وزارة السياحة والآثار المصرية — آثار سقارة والدولة القديمة","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]},
+ {place:"طيبة والكرنك",lat:25.7188,lon:32.6573,goal:"تنقّل بين المعابد وأكمل مهمة الملكة حتشبسوت",sources:["اليونسكو: طيبة القديمة ومقبرتها (الأقصر والكرنك والدير البحري)","وزارة السياحة والآثار المصرية — معابد الكرنك والدير البحري","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]},
+ {place:"أبو سمبل",lat:22.3372,lon:31.6258,goal:"اقترب من واجهة رمسيس الثاني في موعد تعامد الشمس",sources:["اليونسكو: آثار النوبة من أبو سمبل إلى فيلة","وزارة السياحة والآثار المصرية — معبدا أبو سمبل الكبير والصغير","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]},
+ {place:"الإسكندرية",lat:31.2135,lon:29.8856,goal:"استدل بالتلميحات على آثار العاصمة الساحلية",sources:["مكتبة الإسكندرية ومركز الدراسات السكندرية","وزارة السياحة والآثار المصرية — قلعة قايتباي ومقابر كوم الشقافة","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]},
+ {place:"القاهرة الإسلامية",lat:30.0299,lon:31.2610,goal:"أنهِ التحدي الختامي عبر آثار القاهرة التاريخية",sources:["اليونسكو: القاهرة التاريخية وقلعة صلاح الدين الأيوبي","وزارة السياحة والآثار المصرية — القاهرة التاريخية","ويكيميديا كومنز (صور موثقة التراخيص في LICENSES.md)"]}
+];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function getProg(){try{return JSON.parse(localStorage.getItem("egyptWorldProgress")||"{}")}catch(e){return{}}}
+function saveProg(p){try{localStorage.setItem("egyptWorldProgress",JSON.stringify(p))}catch(e){}}
+function getMode(){var v=localStorage.getItem("ee_tour_mode");return v==="free"?"free":"guided"}
+function getPerf(){var v=localStorage.getItem("ee_perf_mode");return (v==="perf"||v==="high")?v:"balanced"}
+function getFpsOn(){return localStorage.getItem("ee_show_fps")==="1"}
+function collectedCount(p,i){var c=p.collected&&p.collected[i];return Array.isArray(c)?c.length:0}
+
+function applyPerfPreference(){
+ window.EE_PERF_MODE=getPerf();
+}
+
+function updateTourGuideBox(){
+ var box=$("ee346Guide");if(!box)return;
+ var p=getProg(),mode=getMode(),unlocked=Math.min(5,Math.max(0,p.unlocked|0));
+ var curIdx=typeof p.cur==="number"?Math.min(unlocked,Math.max(0,p.cur|0)):unlocked;
+ if(mode==="guided"){
+  var w=WORLDS_META[curIdx],n=collectedCount(p,curIdx);
+  box.innerHTML="<strong>🧭 وضع الجولة المُرشَدة:</strong> المحطة الحالية <b>"+esc(w.place)+"</b> ("+n+"/5 قطع) — "+esc(w.goal)+
+   " <button type='button' id='ee346NextGo' style='min-height:44px;margin-inline-start:8px'>ادخل "+esc(w.place)+"</button>";
+  var btn=$("ee346NextGo");
+  if(btn)btn.onclick=function(){var pp=getProg();pp.cur=curIdx;saveProg(pp);var wl=$("wl");if(wl)wl.click()};
+ }else{
+  var btns="";
+  for(var i=0;i<=unlocked;i++){
+   btns+="<button type='button' data-ee346-jump='"+i+"' style='min-height:44px;margin:2px 4px'>"+esc(WORLDS_META[i].place)+"</button>";
+  }
+  box.innerHTML="<strong>🗺️ وضع الاستكشاف الحر:</strong> اختر أي مرحلة مفتوحة مباشرة: "+btns;
+  box.querySelectorAll("[data-ee346-jump]").forEach(function(b){
+   b.onclick=function(){var pp=getProg();pp.cur=+b.dataset.ee346Jump;saveProg(pp);var wl=$("wl");if(wl)wl.click()};
+  });
+ }
+}
+
+function refreshStageCards(){
+ var stages=$("eeStages");if(!stages)return;
+ var p=getProg();
+ stages.querySelectorAll(".ee-stage").forEach(function(card,i){
+  var meta=WORLDS_META[i];if(!meta)return;
+  if(!card.querySelector(".ee346-meta")){
+   var wrap=document.createElement("div");
+   wrap.className="ee346-meta";
+   wrap.style.cssText="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:.9rem";
+   var osm="https://www.openstreetmap.org/?mlat="+meta.lat+"&mlon="+meta.lon+"#map=14/"+meta.lat+"/"+meta.lon;
+   var srcHtml=meta.sources.map(function(s){return "<li>"+esc(s)+"</li>"}).join("");
+   wrap.innerHTML="<p style='margin:4px 0'>📍 الإحداثيات: <code>"+meta.lat.toFixed(4)+", "+meta.lon.toFixed(4)+"</code></p>"+
+    "<p style='margin:4px 0'><a href='"+osm+"' target='_blank' rel='noopener noreferrer'>🗺️ الموقع على OpenStreetMap (يحتاج إنترنت)</a></p>"+
+    "<details style='margin-top:6px'><summary style='cursor:pointer;min-height:44px;display:flex;align-items:center'>📚 مصادر ومراجع العالم</summary>"+
+    "<ul style='margin:6px 0;padding-inline-start:18px'>"+srcHtml+"</ul></details>";
+   card.appendChild(wrap);
+  }
+  var n=collectedCount(p,i),ps=card.querySelectorAll("p");
+  for(var k=0;k<ps.length;k++){
+   if(ps[k].textContent.indexOf("القطع:")===0){ps[k].textContent="القطع: "+n+" من 5";break}
+  }
+ });
+}
+
+var fpsRaf=0;
+function syncFpsOverlay(){
+ var wov=$("wov");if(!wov)return;
+ var open=document.body.classList.contains("world-open")&&wov.style.display!=="none";
+ var old=$("ee346FpsPill");
+ if(!open||!getFpsOn()){
+  if(fpsRaf){cancelAnimationFrame(fpsRaf);fpsRaf=0}
+  if(old)old.remove();
+  return;
+ }
+ if(!old){
+  old=document.createElement("div");
+  old.id="ee346FpsPill";
+  old.setAttribute("aria-live","off");
+  old.style.cssText="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(16,12,6,.85);color:#f5d57a;border:1px solid rgba(245,213,122,.4);border-radius:10px;padding:6px 10px;font-size:.82rem;pointer-events:none;font-family:monospace";
+  wov.appendChild(old);
+ }
+ var frames=0,last=performance.now();
+ var labels={perf:"توفير",balanced:"متوازن",high:"دقة"};
+ function tick(now){
+  if(!document.body.classList.contains("world-open")||!getFpsOn()){fpsRaf=0;return}
+  frames++;
+  if(now-last>=500){
+   var fps=Math.round((frames*1000)/(now-last));
+   var modeLabel=labels[getPerf()]||"متوازن";
+   old.textContent=fps+" FPS · "+modeLabel;
+   frames=0;last=now;
+  }
+  fpsRaf=requestAnimationFrame(tick);
+ }
+ if(!fpsRaf)fpsRaf=requestAnimationFrame(tick);
+}
+
+function mountControls(){
+ var stages=$("eeStages");if(!stages||$("ee346Bar"))return;
+ applyPerfPreference();
+ var css=document.createElement("style");
+ css.textContent="#ee346Bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}#ee346Bar button,#ee346Bar select{min-height:44px;border-radius:10px}#ee346Guide{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}";
+ document.head.appendChild(css);
+
+ var bar=document.createElement("div");
+ bar.id="ee346Bar";
+ bar.innerHTML=
+  "<button type='button' id='ee346TourBtn'></button>"+
+  "<label style='display:inline-flex;align-items:center;gap:6px'>⚡ وضع الأداء: "+
+  "<select id='ee346PerfSel' aria-label='وضع الأداء'><option value='perf'>توفير البطارية</option><option value='balanced'>متوازن</option><option value='high'>أعلى جودة</option></select></label>"+
+  "<button type='button' id='ee346FpsBtn'></button>"+
+  "<button type='button' id='ee346ClearBtn' style='margin-inline-start:auto'>🗑️ حذف بيانات الاستكشاف</button>";
+
+ var guide=document.createElement("div");
+ guide.id="ee346Guide";
+
+ var grid=stages.querySelector(".ee-stage-grid");
+ if(grid){stages.insertBefore(bar,grid);stages.insertBefore(guide,grid)}
+ else{stages.appendChild(bar);stages.appendChild(guide)}
+
+ function renderBar(){
+  var m=getMode();
+  $("ee346TourBtn").textContent=m==="guided"?"🧭 الجولة: مُرشَدة (تبديل للحر)":"🗺️ الجولة: استكشاف حر (تبديل للمُرشدة)";
+  $("ee346PerfSel").value=getPerf();
+  $("ee346FpsBtn").textContent=getFpsOn()?"📊 مؤشر FPS: مفعّل":"📊 مؤشر FPS: مخفي";
+  updateTourGuideBox();
+ }
+
+ $("ee346TourBtn").onclick=function(){
+  localStorage.setItem("ee_tour_mode",getMode()==="guided"?"free":"guided");
+  renderBar();
+ };
+ $("ee346PerfSel").onchange=function(){
+  localStorage.setItem("ee_perf_mode",this.value);
+  applyPerfPreference();
+  syncFpsOverlay();
+ };
+ $("ee346FpsBtn").onclick=function(){
+  localStorage.setItem("ee_show_fps",getFpsOn()?"0":"1");
+  renderBar();
+  syncFpsOverlay();
+ };
+ $("ee346ClearBtn").onclick=function(){
+  if(!window.confirm("هل تريد حذف بيانات تقدم الاستكشاف وإعادة العوالم من البداية؟"))return;
+  ["egyptWorldProgress","ee_visited","ee_tour_mode","ee_perf_mode","ee_show_fps","egyptWorldSave"].forEach(function(k){
+   try{localStorage.removeItem(k)}catch(e){}
+  });
+  applyPerfPreference();
+  renderBar();
+  refreshStageCards();
+ };
+
+ renderBar();
+ refreshStageCards();
+
+ if(typeof MutationObserver!=="undefined"){
+  new MutationObserver(function(){syncFpsOverlay()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountControls);else mountControls();
 })();
 </script>
 

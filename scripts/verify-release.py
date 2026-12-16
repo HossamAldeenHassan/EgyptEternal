@@ -18,7 +18,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXPECTED_VERSION = "3.4.3"
-EXPECTED_SW = "v343"
+EXPECTED_SW = "v344"
 EXPECTED_PHOTOS = 87
 
 failures = []
