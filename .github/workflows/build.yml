@@ -5,6 +5,16 @@ name: بناء APK — موسوعة مصر الخالدة
 #  2) عمل tag زي v3.4.3 (بيطلع APK + Release فيه الملف)
 on:
   push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'www/**'
+      - 'app/**'
+      - 'photos/**'
+      - 'sw.js'
+      - 'web/**'
+      - '.github/workflows/build.yml'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -79,8 +89,8 @@ jobs:
               fi
               ;;
           esac
-          if ! grep -q 'egypt-eternal-v30' sw.js || ! grep -q 'egypt-eternal-v30' web/sw.js; then
-            echo "::warning title=نسخة كاش الويب::sw.js أو web/sw.js مش على egypt-eternal-v30 — حدّثهما قبل نشر الويب حتى لا يرى المستخدمون نسخة قديمة."
+          if ! grep -q 'egypt-eternal-v345' sw.js || ! grep -q 'egypt-eternal-v345' web/sw.js; then
+            echo "::warning title=نسخة كاش الويب::sw.js أو web/sw.js مش على egypt-eternal-v345 — حدّثهما قبل نشر الويب حتى لا يرى المستخدمون نسخة قديمة."
           fi
           du -sh app/src/main/assets/photos
           ls -lh app/src/main/assets/index.html
@@ -125,7 +135,11 @@ jobs:
           VERSION=$(grep -o 'versionName "[^"]*"' app/build.gradle | head -1 | cut -d'"' -f2)
           echo "الإصدار: $VERSION"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/EgyptEternal-$VERSION.apk"
+          if [ "${SIGNING_MODE:-}" = "debug" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "dist/EgyptEternal-$VERSION-debug.apk"
+          else
+            cp app/build/outputs/apk/release/app-release.apk "dist/EgyptEternal-$VERSION.apk"
+          fi
           ls -lh dist/
 
       - name: التأكد إن الـAPK متوقّع فعلاً
@@ -144,52 +158,54 @@ jobs:
           path: dist/EgyptEternal-*.apk
           retention-days: 90
 
-      - name: عمل Release على الـtag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: نشر Release أو Prerelease على GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
-          TAG="${GITHUB_REF_NAME}"
+          set -euo pipefail
+          VERSION=$(grep -o 'versionName "[^"]*"' app/build.gradle | head -1 | cut -d'"' -f2)
           ASSET=$(ls dist/EgyptEternal-*.apk | head -1)
-          cat > release-notes.md <<'NOTES'
-          ## موسوعة مصر الخالدة 3.4.3
-
-          موسوعة عربية تفاعلية عن تاريخ مصر وحضارتها، تعمل بالكامل دون إنترنت بعد التثبيت.
-
-          ### المحتوى
-          - 14 عصرًا تاريخيًا، لكل عصر شرح مبسط (نظرة عامة، الحكم والسياسة، الحياة اليومية، أهم الأحداث، آثار وشواهد) + شخصيات + نقاط مذاكرة + مصادر.
-          - 57 بطاقة ملك وشخصية تاريخية قابلة للبحث.
-          - خريطة تفاعلية للمواقع الأثرية، وآلة زمن، وهيروغليفية تفاعلية، وبطاقات «حقيقة أم أسطورة» واختبارات قصيرة.
-          - استكشاف تفاعلي للعوالم التاريخية مع جمع القطع وفتح المراحل تدريجيًا، ودليل محلي يعمل دون إنترنت، وتشخيص لرسوم الجهاز مع وضع عرض بديل عند الحاجة.
-
-          ### الصور والمصادر
-          - 87 صورة أثرية وتاريخية حقيقية من Wikimedia Commons.
-          - كل صورة موثقة بالمؤلف والترخيص ورابط المصدر داخل التطبيق وفي ملف LICENSES.md.
-
-          ### الخصوصية
-          - لا حسابات ولا تسجيل دخول، لا إعلانات ولا تتبّع ولا جمع بيانات.
-          - تقدمك يُحفظ على جهازك فقط، والتطبيق لا يطلب صلاحية الإنترنت.
-          - سياسة الخصوصية الكاملة في PRIVACY.md وصفحة privacy.html مع نسخة الويب.
-
-          ### ملاحظات
-          - الأداء والرسوم في الاستكشاف يختلفان حسب قدرات الجهاز؛ يوجد وضع عرض بديل وتشخيص مدمج.
-          - التقدم المحلي لا يُزامَن بين الأجهزة، وحذف التطبيق يحذف التقدم المحفوظ على الجهاز.
-
-          ### التثبيت
-          1. نزّل ملف الـAPK من تحت.
-          2. افتحه واسمح بالتثبيت من المتصفح/مدير الملفات أول مرة.
-          NOTES
+          ASSET_NAME=$(basename "$ASSET")
+          SIZE_BYTES=$(wc -c < "$ASSET")
+          SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / 1048576 }")
+          SHA256=$(sha256sum "$ASSET" | awk '{print $1}')
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           if [ "${SIGNING_MODE:-}" = "debug" ]; then
-            echo "::warning title=Release بمفتاح debug::الأسرار ناقصة، فالـAPK المرفوع موقّع بمفتاح debug للتجربة فقط وليس إصدارًا رسميًا."
-            printf '\n> ⚠️ تنبيه: هذه النسخة موقعة بمفتاح debug للتجربة فقط، وليست إصدارًا رسميًا.\n' >> release-notes.md
+            TAG="v$VERSION-debug"
+            TITLE="موسوعة مصر الخالدة v$VERSION (نسخة تجريبية Debug)"
+            PRE_FLAG="--prerelease"
+            printf '%s\n' \
+              "> ⚠️ **تحذير:** نسخة تجريبية موقّعة بمفتاح **debug مؤقت متغير** وليست Release رسميًا موقّعًا." \
+              "> قد يرفض Android تثبيتها فوق نسخة سابقة بتوقيع مختلف — احذف السابقة فقط مع العلم أن التقدم المحلي يُحفظ على الجهاز فقط." \
+              "" \
+              "- الملف: \`$ASSET_NAME\` ($SIZE_MB MB / $SIZE_BYTES bytes)" \
+              "- SHA-256: \`$SHA256\`" \
+              "- الكوميت: \`${{ github.sha }}\`" \
+              "- لتحويل البناء إلى Release رسمي موقّع، أضف أسرار التوقيع الأربعة (\`KEYSTORE_BASE64\`, \`KEYSTORE_PASSWORD\`, \`KEY_ALIAS\`, \`KEY_PASSWORD\`)." \
+              "" \
+              "## موسوعة مصر الخالدة $VERSION" \
+              "- 14 عصرًا تاريخيًا، 57 بطاقة ملك وشخصية تاريخية، خريطة تفاعلية، وهيروغليفية تفاعلية." \
+              "- 87 صورة أثرية مرخصة من Wikimedia Commons وموثقة في LICENSES.md." \
+              "- لا حسابات ولا إعلانات ولا تتبّع ولا صلاحية إنترنت." \
+              > "$NOTES_FILE"
+          else
+            TAG="v$VERSION"
+            TITLE="موسوعة مصر الخالدة $TAG"
+            PRE_FLAG=""
+            printf '%s\n' \
+              "## موسوعة مصر الخالدة $VERSION" \
+              "إصدار Android رسمي موقّع بمفتاح ثابت يعمل بالكامل دون إنترنت بعد التثبيت." \
+              "- الملف: \`$ASSET_NAME\` ($SIZE_MB MB / $SIZE_BYTES bytes)" \
+              "- SHA-256: \`$SHA256\`" \
+              "- 14 عصرًا تاريخيًا، 57 بطاقة ملك وشخصية تاريخية، خريطة تفاعلية، وهيروغليفية تفاعلية." \
+              "- 87 صورة أثرية مرخصة من Wikimedia Commons وموثقة في LICENSES.md." \
+              "- لا حسابات ولا إعلانات ولا تتبّع ولا صلاحية إنترنت." \
+              > "$NOTES_FILE"
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber
-            gh release edit "$TAG" --title "موسوعة مصر الخالدة $TAG" --notes-file release-notes.md
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" $PRE_FLAG
           else
-            gh release create "$TAG" "$ASSET" \
-              --title "موسوعة مصر الخالدة $TAG" \
-              --notes-file release-notes.md
+            gh release create "$TAG" "$ASSET" --title "$TITLE" --notes-file "$NOTES_FILE" $PRE_FLAG
           fi
           echo "تم نشر الـRelease: $TAG"
